@@ -1,0 +1,26 @@
+export const meta = {
+    creator: "Les-Tilleuls.coop",
+    type: "conference",
+    venue: {
+        city: "Lille",
+        country: "France",
+    },
+    startDate: {
+        date: "2026-09-18",
+    },
+    link: '/con/2026/conferences/les-en-tetes-http-comme-premiere-ligne-de-defense-des-apis-et-du-front/',
+    picture: "https://img.youtube.com/vi/NXX2pzr6IDQ/0.jpg",
+    speakers: [{
+        name: "Florent Morselli",
+        github: "Spomky",
+    }],
+    video: "https://www.youtube.com/watch?v=NXX2pzr6IDQ&list=PLAMnB_tDYQ0I&index=15",
+};
+
+# Les en‑têtes HTTP comme première ligne de défense des APIs et du front
+
+Les en‑têtes HTTP de sécurité sont souvent vus comme un détail de configuration, alors qu’ils structurent en profondeur le modèle de sécurité du web : quelles ressources peuvent être partagées entre sites, comment les pages sont isolées entre elles, quels comportements du navigateur sont autorisés ou non, etc.
+
+Entre les règles de navigation entre origines, les politiques de chargement de ressources et les mécanismes d’isolation des pages, il devient difficile de garder une vision claire.
+
+Ce talk propose une vision globale et pragmatique de la sécurité. À partir de cas concrets, nous verrons comment raisonner en termes d’origines, de contextes de navigation et de types de ressources, puis comment traduire ce modèle dans la configuration d’une API Platform en production, du local jusqu’aux environnements publics. L’objectif : repartir avec une grille de lecture claire et quelques configurations clés pour durcir vos APIs et votre frontend.
