@@ -124,25 +124,39 @@ export const getAllContributors = async () => {
       .sort(sortByContributions)
       .map((contributor, index) => ({ ...contributor, rank: index + 1 }));
 
-    const { data: teams } = await octokit.rest.teams.list({
-      org: "api-platform",
-    });
-    await Promise.all(
-      teams
-        .filter((t) => t.slug.includes("core-team"))
-        .map(async ({ slug }) => {
-          const { data: members } = await octokit.rest.teams.listMembersInOrg({
-            org: "api-platform",
-            team_slug: slug,
-          });
-          members.forEach((member) => {
-            const contributor = sortedContributors.find(
-              (c) => c.login === member.login
-            );
-            if (contributor) contributor.isCoreTeam = true;
-          });
-        })
-    );
+    try {
+      const { data: teams } = await octokit.rest.teams.list({
+        org: "api-platform",
+      });
+      const coreTeamMembers = await Promise.all(
+        teams
+          .filter((t) => t.slug.includes("core-team"))
+          .map(async ({ slug }) => {
+            const { data: members } = await octokit.rest.teams.listMembersInOrg({
+              org: "api-platform",
+              team_slug: slug,
+            });
+            return members;
+          })
+      );
+      // Mutate only once every lookup has resolved: if one rejects, Promise.all rejects and we fall
+      // through to the catch without having set any badge, so the result is all-or-nothing rather
+      // than a nondeterministic partial set that depends on which request settled first.
+      coreTeamMembers.flat().forEach((member) => {
+        const contributor = sortedContributors.find(
+          (c) => c.login === member.login
+        );
+        if (contributor) contributor.isCoreTeam = true;
+      });
+    } catch (e: any) {
+      // Listing an organization's teams and their members requires membership in that
+      // organization. A run without org access (a fork's CI, or a contributor regenerating the
+      // list) cannot resolve the core-team badges, so skip them instead of failing the whole run,
+      // which would wipe the entire dataset.
+      console.warn(
+        `Skipping core-team badges, the organization teams are not readable: ${e?.message ?? e}`
+      );
+    }
     const allContributors = await Promise.all(
       sortedContributors.map(async (contributor) => {
         try {
