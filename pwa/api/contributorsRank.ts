@@ -128,7 +128,7 @@ export const getAllContributors = async () => {
       const { data: teams } = await octokit.rest.teams.list({
         org: "api-platform",
       });
-      await Promise.all(
+      const coreTeamMembers = await Promise.all(
         teams
           .filter((t) => t.slug.includes("core-team"))
           .map(async ({ slug }) => {
@@ -136,14 +136,18 @@ export const getAllContributors = async () => {
               org: "api-platform",
               team_slug: slug,
             });
-            members.forEach((member) => {
-              const contributor = sortedContributors.find(
-                (c) => c.login === member.login
-              );
-              if (contributor) contributor.isCoreTeam = true;
-            });
+            return members;
           })
       );
+      // Mutate only once every lookup has resolved: if one rejects, Promise.all rejects and we fall
+      // through to the catch without having set any badge, so the result is all-or-nothing rather
+      // than a nondeterministic partial set that depends on which request settled first.
+      coreTeamMembers.flat().forEach((member) => {
+        const contributor = sortedContributors.find(
+          (c) => c.login === member.login
+        );
+        if (contributor) contributor.isCoreTeam = true;
+      });
     } catch (e: any) {
       // Listing an organization's teams and their members requires membership in that
       // organization. A run without org access (a fork's CI, or a contributor regenerating the
